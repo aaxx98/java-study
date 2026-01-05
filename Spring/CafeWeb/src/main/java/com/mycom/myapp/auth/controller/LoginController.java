@@ -52,4 +52,21 @@ public class LoginController {
         .header(HttpHeaders.SET_COOKIE, cookie.toString())
         .body(loginSuccess.getUser());
   }
+
+  @PostMapping("/logout")
+  public ResponseEntity<Void> logout() {
+
+    // accessToken 쿠키 삭제
+    ResponseCookie deleteCookie = ResponseCookie.from("accessToken", "")
+        .httpOnly(true)
+        .secure(false)
+        .path("/")
+        .sameSite("Lax")
+        .maxAge(0) // 쿠키 즉시 삭제
+        .build();
+
+    return ResponseEntity.ok()
+        .header(HttpHeaders.SET_COOKIE, deleteCookie.toString())
+        .build();
+  }
 }

@@ -6,6 +6,9 @@
     select s.id, s.product_id, p.name as product_name, s.quantity
     from Stocks as s
     LEFT JOIN Products p ON p.id = s.product_id
+    <if test="keyword != null and keyword != ''">
+      WHERE (p.name LIKE CONCAT('%', #{keyword}, '%'))
+    </if>
     ORDER BY s.id DESC
     LIMIT #{pageSize} OFFSET #{offset}
   </select>

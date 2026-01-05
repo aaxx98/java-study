@@ -3,6 +3,7 @@ package com.mycom.myapp.product.controller;
 import com.mycom.myapp.common.dto.PageRequest;
 import com.mycom.myapp.product.dto.CreateProductRequest;
 import com.mycom.myapp.product.dto.ProductListResponse;
+import com.mycom.myapp.product.dto.ProductResponse;
 import com.mycom.myapp.product.dto.UpdateProductRequest;
 import com.mycom.myapp.product.service.ProductService;
 import com.mycom.myapp.stock.dto.StockUpdateRequest;
@@ -36,6 +37,13 @@ public class ProductController {
       @ModelAttribute PageRequest requestDto) {
     ProductListResponse listDto = productService.getProductList(requestDto);
     return ResponseEntity.ok(listDto);
+  }
+
+  @GetMapping("/{id}")
+  public ResponseEntity<ProductResponse> getProductById(
+      @PathVariable int id) {
+    ProductResponse product = productService.getProductById(id);
+    return ResponseEntity.ok(product);
   }
 
   @DeleteMapping("/{id}")

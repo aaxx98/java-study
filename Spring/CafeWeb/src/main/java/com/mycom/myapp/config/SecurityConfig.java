@@ -40,6 +40,9 @@ public class SecurityConfig {
 
     http
         .csrf(AbstractHttpConfigurer::disable)
+        // # csrf on(): JWT기반 인증/프론트가 분리되어있는 경우 CSRF 공격이 불가능하므로 불필요함
+        //.csrf(csrf -> csrf
+        //            .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
         .exceptionHandling(e -> e.authenticationEntryPoint(entryPoint))
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> auth

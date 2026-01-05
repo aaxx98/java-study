@@ -45,6 +45,15 @@ public class ProductServiceImpl implements ProductService {
     return response;
   }
 
+  @Override
+  public ProductResponse getProductById(int id) {
+    ProductResponse product = productDao.findById(id);
+    if (product == null) {
+      throw new NotFoundException("상품을 찾을 수 없습니다.");
+    }
+    return product;
+  }
+
   public void deleteById(int id) {
     ProductResponse product = productDao.findById(id);
     if (product == null) {

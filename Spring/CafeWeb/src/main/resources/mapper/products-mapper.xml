@@ -5,13 +5,13 @@
 
   <select id="findById" parameterType="int"
     resultType="com.mycom.myapp.product.dto.ProductResponse">
-    select id, name, category, price
+    select id, name, category, price, stock_manage
     from Products
     where id = #{id}
   </select>
 
   <select id="findAllProducts" resultType="com.mycom.myapp.product.dto.ProductResponse">
-    select id, name, category, price
+    select id, name, category, price, stock_manage
     from Products
     <if test="keyword != null and keyword != ''">
       WHERE (name LIKE CONCAT('%', #{keyword}, '%')
