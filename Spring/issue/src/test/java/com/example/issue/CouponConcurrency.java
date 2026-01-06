@@ -4,6 +4,7 @@ package com.example.issue;
 import static org.assertj.core.api.Assertions.assertThat;
 import com.example.issue.entity.Coupon;
 import com.example.issue.repository.CouponRepository;
+import com.example.issue.service.CouponFacade;
 import com.example.issue.service.CouponService;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -21,6 +22,9 @@ public class CouponConcurrency {
 
   @Autowired
   private CouponRepository couponRepository;
+
+  @Autowired
+  private CouponFacade couponFacade;
 
   int initialQuantity = 100;
   @BeforeEach
@@ -43,6 +47,126 @@ public class CouponConcurrency {
       executorService.submit(() -> {
         try {
           couponService.issue(couponId);
+          successCount.incrementAndGet();
+        } catch (Exception e) {
+          failCount.incrementAndGet();
+        } finally {
+          latch.countDown();
+        }
+      });
+    }
+
+    latch.await();
+    executorService.shutdown();
+
+    // then
+    Coupon coupon = couponRepository.findById(couponId)
+        .orElseThrow();
+
+    System.out.println("성공 요청 수 = " + successCount.get());
+    System.out.println("실패 요청 수 = " + failCount.get());
+    System.out.println("남은 쿠폰 수량 = " + coupon.getQuantity());
+
+    assertThat(successCount.get()).isEqualTo(initialQuantity);
+    assertThat(failCount.get()).isEqualTo(threadCount - initialQuantity);
+    assertThat(coupon.getQuantity()).isEqualTo(0);
+  }
+
+  @Test
+  void 비관적_락_테스트() throws Exception {
+    Long couponId = 1L;
+
+    int threadCount = 1000;
+    ExecutorService executorService = Executors.newFixedThreadPool(32);
+    CountDownLatch latch = new CountDownLatch(threadCount);
+
+    AtomicInteger successCount = new AtomicInteger(0);
+    AtomicInteger failCount = new AtomicInteger(0);
+
+    for (int i = 0; i < threadCount; i++) {
+      executorService.submit(() -> {
+        try {
+          couponService.issuePessimistic(couponId);
+          successCount.incrementAndGet();
+        } catch (Exception e) {
+          failCount.incrementAndGet();
+        } finally {
+          latch.countDown();
+        }
+      });
+    }
+
+    latch.await();
+    executorService.shutdown();
+
+    // then
+    Coupon coupon = couponRepository.findById(couponId)
+        .orElseThrow();
+
+    System.out.println("성공 요청 수 = " + successCount.get());
+    System.out.println("실패 요청 수 = " + failCount.get());
+    System.out.println("남은 쿠폰 수량 = " + coupon.getQuantity());
+
+    assertThat(successCount.get()).isEqualTo(initialQuantity);
+    assertThat(failCount.get()).isEqualTo(threadCount - initialQuantity);
+    assertThat(coupon.getQuantity()).isEqualTo(0);
+  }
+
+  @Test
+  void 낙관적_락_테스트() throws Exception {
+    Long couponId = 1L;
+
+    int threadCount = 1000;
+    ExecutorService executorService = Executors.newFixedThreadPool(32);
+    CountDownLatch latch = new CountDownLatch(threadCount);
+
+    AtomicInteger successCount = new AtomicInteger(0);
+    AtomicInteger failCount = new AtomicInteger(0);
+
+    for (int i = 0; i < threadCount; i++) {
+      executorService.submit(() -> {
+        try {
+          couponFacade.issueOptimistic(couponId);
+          successCount.incrementAndGet();
+        } catch (Exception e) {
+          failCount.incrementAndGet();
+        } finally {
+          latch.countDown();
+        }
+      });
+    }
+
+    latch.await();
+    executorService.shutdown();
+
+    // then
+    Coupon coupon = couponRepository.findById(couponId)
+        .orElseThrow();
+
+    System.out.println("성공 요청 수 = " + successCount.get());
+    System.out.println("실패 요청 수 = " + failCount.get());
+    System.out.println("남은 쿠폰 수량 = " + coupon.getQuantity());
+
+    assertThat(successCount.get()).isEqualTo(initialQuantity);
+    assertThat(failCount.get()).isEqualTo(threadCount - initialQuantity);
+    assertThat(coupon.getQuantity()).isEqualTo(0);
+  }
+
+  @Test
+  void 분산_락_테스트() throws Exception {
+    Long couponId = 1L;
+
+    int threadCount = 1000;
+    ExecutorService executorService = Executors.newFixedThreadPool(32);
+    CountDownLatch latch = new CountDownLatch(threadCount);
+
+    AtomicInteger successCount = new AtomicInteger(0);
+    AtomicInteger failCount = new AtomicInteger(0);
+
+    for (int i = 0; i < threadCount; i++) {
+      executorService.submit(() -> {
+        try {
+          couponFacade.issueDistributedLock(couponId);
           successCount.incrementAndGet();
         } catch (Exception e) {
           failCount.incrementAndGet();
